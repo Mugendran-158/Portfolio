@@ -47,10 +47,10 @@ const GatewayContact = () => {
         setErrorMsg('');
 
         try {
-            // Direct SMTP Gateway Uplink (uses Vite proxy in dev, or VITE_API_URL in production)
+            // Direct SMTP Gateway Uplink (uses /api/send-email on Vercel Serverless & local proxy)
             const apiEndpoint = import.meta.env.VITE_API_URL
-                ? `${import.meta.env.VITE_API_URL}/send-email`
-                : '/send-email';
+                ? `${import.meta.env.VITE_API_URL}/api/send-email`
+                : '/api/send-email';
 
             const response = await axios.post(apiEndpoint, formData);
 

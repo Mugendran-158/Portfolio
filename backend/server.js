@@ -32,7 +32,7 @@ const transporter = nodemailer.createTransport({
 });
 
 // Secure Mail Gateway Route
-app.post('/send-email', limiter, async (req, res) => {
+app.post(['/send-email', '/api/send-email'], limiter, async (req, res) => {
     const { name, to, message } = req.body;
 
     // Input Validation
