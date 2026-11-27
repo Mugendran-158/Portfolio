@@ -101,7 +101,7 @@ const Education = () => {
             degree: "B.Tech in Information Technology",
             institution: "Kalasalingam Academy Research and Education",
             details: "Focusing on full stack development, software engineering, and modern web architectures. Actively involved in learning new technologies.",
-            grade: { value: "8.31", label: "CGPA" },
+            grade: { value: "8.34", label: "CGPA" },
             type: "College",
             icon: GraduationCap,
             highlights: ["Web Development", "Data Structures", "Programming"],

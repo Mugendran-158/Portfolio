@@ -106,7 +106,7 @@ const About = () => {
                                 viewport={{ once: true }}
                             >
                                 <MilestoneItem
-                                    year="2024 - PRESENT"
+                                    year="2025 - PRESENT"
                                     role="Full Stack Developer"
                                     company="Freelance / Personal Projects"
                                     desc="Building and managing various web applications using modern stacks and ensuring high quality delivery."

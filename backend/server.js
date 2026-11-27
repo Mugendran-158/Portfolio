@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 5000;
 // Security: Rate Limiting to prevent spam
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 5, // Limit each IP to 5 requests per window
+    max: 30, // Limit each IP to 30 requests per window
     message: { error: 'Too many requests from this IP, please try again after 15 minutes' },
     standardHeaders: true,
     legacyHeaders: false,
@@ -93,6 +93,6 @@ app.get('/health', (req, res) => {
     res.status(200).send('SMTP Gateway is operational');
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`[GATEWAY] Enterprise SMTP server running on port ${PORT}`);
 });

@@ -47,8 +47,12 @@ const GatewayContact = () => {
         setErrorMsg('');
 
         try {
-            // Direct SMTP Gateway Uplink
-            const response = await axios.post('http://localhost:5000/send-email', formData);
+            // Direct SMTP Gateway Uplink (uses Vite proxy in dev, or VITE_API_URL in production)
+            const apiEndpoint = import.meta.env.VITE_API_URL
+                ? `${import.meta.env.VITE_API_URL}/send-email`
+                : '/send-email';
+
+            const response = await axios.post(apiEndpoint, formData);
 
             if (response.status === 200) {
                 setStatus('success');
@@ -58,7 +62,12 @@ const GatewayContact = () => {
         } catch (error) {
             console.error('Failed to send:', error);
             setStatus('error');
-            setErrorMsg(error.response?.data?.error || 'Message failed to send. PLEASE VERIFY SYSTEM STATUS.');
+            setErrorMsg(
+                error.response?.data?.error ||
+                error.response?.data?.message ||
+                error.message ||
+                'Message failed to send. Please verify system status.'
+            );
         }
     };
 
