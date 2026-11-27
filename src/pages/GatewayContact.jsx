@@ -31,7 +31,7 @@ const FormInput = ({ label, ...props }) => (
 const GatewayContact = () => {
     const [formData, setFormData] = useState({
         name: '',
-        to: '', // Recipient Email
+        email: '',
         message: ''
     });
     const [status, setStatus] = useState('idle');
@@ -52,11 +52,18 @@ const GatewayContact = () => {
                 ? `${import.meta.env.VITE_API_URL}/api/send-email`
                 : '/api/send-email';
 
-            const response = await axios.post(apiEndpoint, formData);
+            const payload = {
+                name: formData.name,
+                email: formData.email,
+                to: formData.email, // Kept for backwards compatibility
+                message: formData.message
+            };
+
+            const response = await axios.post(apiEndpoint, payload);
 
             if (response.status === 200) {
                 setStatus('success');
-                setFormData({ name: '', to: '', message: '' });
+                setFormData({ name: '', email: '', message: '' });
                 setTimeout(() => setStatus('idle'), 5000);
             }
         } catch (error) {
@@ -122,26 +129,26 @@ const GatewayContact = () => {
                         <form onSubmit={handleSubmit} className="relative z-10 space-y-16">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                 <FormInput
-                                    label="System Identity"
+                                    label="Your Name"
                                     name="name"
                                     value={formData.name}
                                     onChange={handleChange}
-                                    placeholder="Enter full name"
+                                    placeholder="Enter your name"
                                 />
                                 <FormInput
-                                    label="Registry Email"
-                                    name="to"
+                                    label="Your Email"
+                                    name="email"
                                     type="email"
-                                    value={formData.to}
+                                    value={formData.email}
                                     onChange={handleChange}
-                                    placeholder="Enter recipient email"
+                                    placeholder="Enter your email address"
                                 />
                             </div>
 
                             <div className="space-y-6">
                                 <label className="text-[10px] font-black uppercase tracking-[0.5em] text-primary/20 ml-4 flex items-center gap-3">
                                     <div className="w-1.5 h-1.5 rounded-full bg-accent" />
-                                    Secure Message Payload
+                                    Your Message
                                 </label>
                                 <textarea
                                     name="message"
@@ -149,7 +156,7 @@ const GatewayContact = () => {
                                     value={formData.message}
                                     onChange={handleChange}
                                     rows={8}
-                                    placeholder="Initiate terminal text input..."
+                                    placeholder="Type your message here..."
                                     className="w-full px-10 py-8 rounded-[2.5rem] bg-primary/5 border-2 border-transparent focus:border-accent/30 focus:bg-background outline-none transition-all text-primary font-bold placeholder:text-primary/10 resize-none tracking-tight leading-relaxed shadow-inner"
                                 />
                             </div>
@@ -163,11 +170,11 @@ const GatewayContact = () => {
                                     {status === 'loading' ? (
                                         <>
                                             <Loader2 className="w-5 h-5 animate-spin" />
-                                            Encrypting...
+                                            Sending...
                                         </>
                                     ) : (
                                         <>
-                                            Push to Gateway
+                                            Send Message
                                             <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-2" />
                                         </>
                                     )}

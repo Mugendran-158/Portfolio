@@ -33,54 +33,72 @@ const transporter = nodemailer.createTransport({
 
 // Secure Mail Gateway Route
 app.post(['/send-email', '/api/send-email'], limiter, async (req, res) => {
-    const { name, to, message } = req.body;
+    const { name, email, to, message } = req.body;
+    const senderEmail = email || to;
 
     // Input Validation
-    if (!name || !to || !message) {
-        return res.status(400).json({ error: 'All fields (name, to, message) are required.' });
+    if (!name || !senderEmail || !message) {
+        return res.status(400).json({ error: 'All fields (name, email, message) are required.' });
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(to)) {
-        return res.status(400).json({ error: 'Invalid recipient email format.' });
+    if (!emailRegex.test(senderEmail)) {
+        return res.status(400).json({ error: 'Invalid email format.' });
     }
 
+    const emailUser = process.env.EMAIL_USER || 'rmugendran2004@gmail.com';
+    const personalEmail = process.env.PERSONAL_EMAIL || emailUser || 'rmugendran2004@gmail.com';
+
     try {
-        // Audit log (internal)
-        console.log(`[GATEWAY] Attempting to transmit message from ${name} to ${to}`);
+        console.log(`[GATEWAY] Delivering message from ${name} (${senderEmail}) to personal email (${personalEmail})`);
 
         const mailOptions = {
-            from: `"Portfolio Gateway" <${process.env.EMAIL_USER}>`,
-            to: to,
-            subject: 'Message from Mugendraraja',
-            text: `Hello,
+            from: `"Portfolio Contact" <${emailUser}>`,
+            to: personalEmail,
+            replyTo: senderEmail,
+            subject: `New Message from ${name} via Portfolio`,
+            text: `Hello Mugendraraja,
 
-You received a message from Mugendraraja’s portfolio.
+You received a new message from your portfolio contact form.
 
 Sender Name: ${name}
+Sender Email: ${senderEmail}
 
 Message:
 ${message}`,
             html: `
-            <div style="font-family: sans-serif; padding: 20px; color: #333;">
-                <h2 style="color: #2563eb;">Institutional Message Gateway</h2>
-                <p>Hello,</p>
-                <p>You received a message from <strong>Mugendraraja's portfolio</strong>.</p>
-                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
-                <p><strong>Sender Name:</strong> ${name}</p>
-                <p><strong>Message:</strong></p>
-                <blockquote style="border-left: 4px solid #2563eb; padding-left: 15px; font-style: italic;">
-                    ${message}
-                </blockquote>
-                <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
-                <p style="font-size: 12px; color: #999;">This email was sent via the secure Mugendraraja Portfolio SMTP Gateway.</p>
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff; color: #1f2937;">
+                <div style="border-bottom: 2px solid #2563eb; padding-bottom: 16px; margin-bottom: 20px;">
+                    <h2 style="color: #2563eb; margin: 0; font-size: 22px;">New Contact Form Message</h2>
+                    <p style="color: #6b7280; margin: 4px 0 0 0; font-size: 14px;">Someone submitted a message on your portfolio</p>
+                </div>
+                
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                    <tr>
+                        <td style="padding: 8px 0; color: #6b7280; font-weight: 600; width: 130px;">Sender Name:</td>
+                        <td style="padding: 8px 0; color: #111827; font-weight: bold;">${name}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; color: #6b7280; font-weight: 600;">Sender Email:</td>
+                        <td style="padding: 8px 0; color: #2563eb;"><a href="mailto:${senderEmail}" style="color: #2563eb; text-decoration: underline;">${senderEmail}</a></td>
+                    </tr>
+                </table>
+
+                <div style="margin-top: 16px; padding: 16px; background-color: #f3f4f6; border-radius: 8px; border-left: 4px solid #2563eb;">
+                    <p style="font-weight: 600; color: #374151; margin-top: 0; margin-bottom: 8px;">Message:</p>
+                    <p style="white-space: pre-wrap; margin: 0; color: #1f2937; line-height: 1.6;">${message}</p>
+                </div>
+
+                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #9ca3af; text-align: center;">
+                    <p style="margin: 0;">Hit "Reply" in your email client to respond directly to <strong>${name}</strong> (${senderEmail}).</p>
+                </div>
             </div>
-        `
+            `
         };
 
         await transporter.sendMail(mailOptions);
 
-        console.log(`[GATEWAY] Transmission successful to ${to}`);
+        console.log(`[GATEWAY] Transmission successful to ${personalEmail}`);
         res.status(200).json({ message: 'Message sent successfully' });
     } catch (error) {
         console.error('[GATEWAY] Error sending email:', error);
