@@ -25,6 +25,28 @@ const Navbar = () => {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
+    /* ── lock body scroll & close on desktop resize ── */
+    useEffect(() => {
+        if (isOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [isOpen]);
+
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth >= 1024) {
+                setIsOpen(false);
+            }
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     /* ── active section via IntersectionObserver ── */
     useEffect(() => {
         const observers = [];
@@ -52,16 +74,27 @@ const Navbar = () => {
     }, []);
 
     const scrollTo = (id) => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
         setIsOpen(false);
+        // Small delay so menu closes and scroll lock releases before smooth scrolling
+        setTimeout(() => {
+            const el = document.getElementById(id);
+            if (el) {
+                const navOffset = 80;
+                const elementPosition = el.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - navOffset;
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        }, 100);
     };
 
     return (
         <nav
-            className={`fixed w-full z-50 transition-all duration-700 ${scrolled
-                ? 'bg-background/80 backdrop-blur-2xl border-b border-primary/5 py-3 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)]'
-                : 'bg-transparent py-6'
+            className={`fixed w-full z-50 transition-all duration-500 ${scrolled || isOpen
+                ? 'bg-background/95 backdrop-blur-2xl border-b border-primary/10 py-3 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.1)]'
+                : 'bg-transparent py-5 sm:py-6'
                 }`}
         >
             <div className="max-w-[1700px] mx-auto px-6 sm:px-8 lg:px-16">
@@ -128,17 +161,21 @@ const Navbar = () => {
                     </div>
 
                     {/* Mobile Controls */}
-                    <div className="lg:hidden flex items-center gap-4">
+                    <div className="lg:hidden flex items-center gap-3">
                         <button
+                            type="button"
                             onClick={toggleTheme}
-                            className="p-3.5 rounded-2xl bg-primary/5 text-primary/60"
+                            className="p-3 rounded-2xl bg-primary/5 text-primary/70 hover:bg-primary/10 transition-colors"
+                            aria-label="Toggle Theme"
                         >
                             {theme === 'dark' ? <Sun className="w-4 h-4 text-accent" /> : <Moon className="w-4 h-4" />}
                         </button>
 
                         <button
+                            type="button"
                             onClick={() => setIsOpen(!isOpen)}
-                            className="p-3.5 rounded-2xl bg-primary text-background shadow-lg active:scale-95 transition-transform"
+                            className="p-3 rounded-2xl bg-primary text-background shadow-lg active:scale-95 transition-transform"
+                            aria-label="Toggle Menu"
                         >
                             {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                         </button>
@@ -150,40 +187,42 @@ const Navbar = () => {
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
+                        key="mobile-nav-drawer"
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                        className="lg:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-3xl border-b border-primary/5 shadow-2xl overflow-hidden"
+                        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                        className="lg:hidden absolute top-full left-0 right-0 bg-background/98 backdrop-blur-3xl border-b border-primary/10 shadow-2xl max-h-[calc(100dvh-75px)] overflow-y-auto"
                     >
-                        <div className="px-8 py-16 space-y-4">
+                        <div className="px-6 py-6 space-y-3">
                             {navLinks.map((link, idx) => {
                                 const isActive = activeId === link.id;
                                 return (
                                     <motion.div
-                                        initial={{ opacity: 0, x: -20 }}
+                                        initial={{ opacity: 0, x: -15 }}
                                         animate={{ opacity: 1, x: 0 }}
-                                        transition={{ delay: idx * 0.1 }}
+                                        transition={{ delay: idx * 0.04 }}
                                         key={link.name}
                                     >
                                         <button
+                                            type="button"
                                             onClick={() => scrollTo(link.id)}
-                                            className={`w-full flex items-center justify-between px-8 py-6 rounded-[2rem] transition-all duration-700
-                                                ${isActive ? 'bg-primary text-background shadow-2xl scale-[1.02]' : 'bg-primary/5 text-primary/40 hover:bg-primary/10'}`}
+                                            className={`w-full flex items-center justify-between px-6 py-4 rounded-2xl transition-all duration-300 active:scale-[0.98]
+                                                ${isActive ? 'bg-primary text-background shadow-xl font-black' : 'bg-primary/5 text-primary/70 hover:bg-primary/10 hover:text-primary font-bold'}`}
                                         >
-                                            <span className="text-[10px] font-black uppercase tracking-[0.4em]">{link.name}</span>
-                                            <div className={`p-2 rounded-xl bg-accent text-white transition-all duration-500 ${isActive ? 'opacity-100 rotate-0' : 'opacity-0 rotate-12'}`}>
-                                                <ShieldCheck className="w-3 h-3" />
+                                            <span className="text-[11px] font-black uppercase tracking-[0.3em]">{link.name}</span>
+                                            <div className={`p-1.5 rounded-lg bg-accent text-white transition-all duration-300 ${isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-75'}`}>
+                                                <ShieldCheck className="w-3.5 h-3.5" />
                                             </div>
                                         </button>
                                     </motion.div>
                                 );
                             })}
                         </div>
-                        <div className="px-12 pb-12">
-                            <div className="h-[1px] w-full bg-primary/5 mb-8" />
-                            <p className="text-[9px] font-black text-primary/20 uppercase tracking-[0.6em] text-center">
-                                System Navigation Menu
+                        <div className="px-6 pb-6">
+                            <div className="h-[1px] w-full bg-primary/10 mb-4" />
+                            <p className="text-[9px] font-black text-primary/30 uppercase tracking-[0.5em] text-center">
+                                Mugendraraja R &bull; Portfolio
                             </p>
                         </div>
                     </motion.div>
