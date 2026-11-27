@@ -62,11 +62,13 @@ const GatewayContact = () => {
         } catch (error) {
             console.error('Failed to send:', error);
             setStatus('error');
+            const rawError = error.response?.data?.error || error.response?.data?.message || error.message;
             setErrorMsg(
-                error.response?.data?.error ||
-                error.response?.data?.message ||
-                error.message ||
-                'Message failed to send. Please verify system status.'
+                typeof rawError === 'string'
+                    ? rawError
+                    : typeof rawError === 'object' && rawError !== null
+                        ? JSON.stringify(rawError)
+                        : 'Message failed to send. Please verify system status.'
             );
         }
     };
@@ -171,12 +173,13 @@ const GatewayContact = () => {
                                     )}
                                 </button>
 
-                                <AnimatePresence>
+                                <AnimatePresence mode="wait">
                                     {status === 'success' && (
                                         <motion.div
+                                            key="success-indicator"
                                             initial={{ opacity: 0, x: -20 }}
                                             animate={{ opacity: 1, x: 0 }}
-                                            exit={{ opacity: 0 }}
+                                            exit={{ opacity: 0, x: 20 }}
                                             className="flex items-center gap-4 text-green-500 font-black text-[10px] uppercase tracking-[0.3em] bg-green-500/5 px-10 py-5 rounded-full border border-green-500/10 shadow-sm"
                                         >
                                             <CheckCircle className="w-5 h-5" />
@@ -186,8 +189,10 @@ const GatewayContact = () => {
 
                                     {status === 'error' && (
                                         <motion.div
+                                            key="error-indicator"
                                             initial={{ opacity: 0, x: -20 }}
                                             animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 20 }}
                                             className="flex items-center gap-4 text-red-500 font-black text-[10px] uppercase tracking-[0.3em] bg-red-500/5 px-10 py-5 rounded-full border border-red-500/10 shadow-sm"
                                         >
                                             <AlertCircle className="w-5 h-5" />
